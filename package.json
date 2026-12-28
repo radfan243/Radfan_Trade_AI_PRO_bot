@@ -1,0 +1,18 @@
+{
+  "name": "radfan-trade-ai-pro-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arabic/English signal-only Telegram bot",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "check": "node --check bot.js && node --check analysis-engine.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}
