@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {analyze,ema,rsi,atr}=require('./analysis-engine');
+const rows=Array.from({length:120},(_,i)=>{const c=100+i*.2;return {time:i,open:c-.1,high:c+.3,low:c-.3,close:c,volume:1000};});
+assert.equal(ema(rows.map(x=>x.close),20)>0,true);
+assert.equal(rsi(rows.map(x=>x.close))>90,true);
+assert.equal(atr(rows)>0,true);
+const result=analyze(rows);
+assert.ok(['BUY','SELL','WAIT'].includes(result.direction));
+console.log('Analysis engine tests passed.');
