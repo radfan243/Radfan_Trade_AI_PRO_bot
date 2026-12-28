@@ -19,4 +19,28 @@ bot.onText(/^\/alerts_on$/,m=>{subscribers.add(m.chat.id);bot.sendMessage(m.chat
 bot.onText(/^\/alerts_off$/,m=>{subscribers.delete(m.chat.id);bot.sendMessage(m.chat.id,'🔕 تم إيقاف التنبيهات.');});
 bot.on('callback_query',async q=>{await bot.answerCallbackQuery(q.id);const [action,value]=String(q.data||'').split(':');if(action==='asset'&&markets[value])return send(q.message.chat.id,value);if(action==='alerts'){if(value==='on')subscribers.add(q.message.chat.id);else subscribers.delete(q.message.chat.id);return bot.sendMessage(q.message.chat.id,value==='on'?'🔔 تم تفعيل التنبيهات.':'🔕 تم إيقافها.');}});
 bot.on('polling_error',e=>console.error('Telegram polling:',e.message));
+const lastAlert=new Map();
+async function pollAlerts(){
+ if(busy||subscribers.size===0)return;
+ busy=true;
+ try{
+  for(const sym of Object.keys(markets)){
+   try{
+    const r=await getSignal(sym);
+    if(r.direction==='WAIT')continue;
+    const key=sym+':'+r.direction+':'+r.h1.lastTime;
+    if(lastAlert.get(sym)===key)continue;
+    lastAlert.set(sym,key);
+    for(const chatId of subscribers){
+     try{
+      await bot.sendMessage(chatId,'🔔 *إشارة متوافقة جديدة*\\n'+report(r),{parse_mode:'Markdown'});
+      await bot.sendMessage(chatId,'شارت TradingView: https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.m.tv));
+     }catch(e){console.error('Alert delivery failed:',e.message);}
+    }
+   }catch(e){console.error('Alert analysis failed for',sym,e.message);}
+  }
+ }finally{busy=false;}
+}
+setInterval(pollAlerts,5*60*1000);
+setTimeout(pollAlerts,15000);
 console.log('Radfan Trade AI PRO bot started — signal-only.');
