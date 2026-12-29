@@ -1,6 +1,6 @@
 'use strict';
 
-import { analyze } from './analysis-engine.js';
+import { analyze } from './analysis-engine-worker.js';
 
 const MARKETS = {
   XAUUSD: { name: 'الذهب XAUUSD', ticker: 'XAUUSD=X', digits: 2, tv: 'OANDA:XAUUSD' },
