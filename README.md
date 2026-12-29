@@ -1,36 +1,42 @@
 # Radfan Trade AI PRO Bot
 
-Standalone Telegram bot project. This repository is separate from GOLDAN AI, GeoScan-AI, and the older dashboard repository.
+Telegram signal-only bot. This repository is separate from GOLDAN AI and GeoScan-AI.
 
-## Features
-- Telegram commands: /start, /help, /analyze XAUUSD, /analyze EURUSD, /analyze BTCUSD.
-- Arabic BUY / SELL / WAIT report.
-- M5, M15 and H1 confirmation; BUY/SELL only when all three agree.
-- Reference entry, stop loss and TP1/TP2/TP3 when confirmed.
-- EMA20/EMA50, RSI14, ATR14, simple BOS, recent liquidity sweep, three-candle FVG and selected candle patterns.
-- Attempts to send a simple close-price line chart and provides a TradingView link.
-- Optional in-memory Telegram alert subscriptions.
+## Cloudflare Workers deployment (webhook)
 
-## Safety and limitations
-- Signal-only: no broker login, no MT5 connection, no order placement, modification or closing.
-- Public Yahoo Finance data (XAUUSD=X, EURUSD=X, BTC-USD) is not OneRoyal/MT5 live pricing and may be delayed, unavailable, rate-limited or different from broker quotes and spreads.
-- The chart image is a close-price line, not a candlestick screenshot.
-- SMC labels are simplified algorithmic observations, not a complete discretionary SMC system.
-- No profitability, accuracy or win-rate claim. Verify all prices and risk on demo.
-- Alert subscriptions are memory-only and are lost when the process restarts.
-- A Telegram polling process needs an always-on Node.js worker. Do not assume free hosting keeps it running 24/7.
+The Cloudflare entry point is `worker.js`; it uses Telegram webhooks and does not need a continuously running Node polling process.
 
-## Run locally
-Requires Node.js 20+.
-1. npm install
-2. Set TELEGRAM_BOT_TOKEN from BotFather as an environment secret. Never commit the token.
-3. npm start
-4. Validate: npm run check && npm test
+1. In Cloudflare Workers & Pages, create a Worker connected to this GitHub repository (or deploy the repository with Wrangler).
+2. Set the Worker entry point to `worker.js` (the included `wrangler.toml` already declares it).
+3. Add these Worker environment variables as secrets:
+   - `TELEGRAM_BOT_TOKEN`: token from BotFather.
+   - `SETUP_SECRET`: a separate long random value chosen by you; do not reuse the Telegram token.
+4. Deploy the Worker and copy its `workers.dev` URL.
+5. Open `https://YOUR-WORKER-URL/setup?key=YOUR-SETUP-SECRET` once to register the Telegram webhook. A JSON response with `"ok": true` confirms setup.
+6. Open the Telegram bot and send `/start`.
 
-## Deploy
-Use a persistent Node.js background worker with repository root as working directory:
-- Build: npm install
-- Start: npm start
-- Secret environment variable: TELEGRAM_BOT_TOKEN
+Keep both values private. Do not put secrets in GitHub files or source code. If the setup URL is shared, rotate `SETUP_SECRET` after webhook registration.
 
-A background worker is the correct process type for polling. Confirm current provider pricing and sleep policy before choosing a plan.
+## Local Node polling version
+
+The original `bot.js` remains available for a Node.js worker:
+- Build: `npm install`
+- Start: `npm start`
+- Secret: `TELEGRAM_BOT_TOKEN`
+
+## Features and limitations
+
+- Commands: `/start`, `/help`, `/analyze XAUUSD`, `/analyze EURUSD`, `/analyze BTCUSD`.
+- M5, M15 and H1 agreement required for BUY/SELL; otherwise WAIT.
+- EMA20/EMA50, RSI14, ATR14, simplified BOS, liquidity sweep, FVG and selected candle patterns.
+- Signal-only: no broker login, MT5 connection, order placement, modification or closing.
+- Price data comes from public Yahoo Finance endpoints, not OneRoyal/MT5 live prices; it may be delayed, unavailable, rate-limited or different from broker quotes.
+- Chart image is a close-price line, not Japanese candlesticks. SMC labels are simplified algorithmic observations.
+- No profitability or accuracy guarantee. Verify prices and risk independently.
+- Cloudflare Workers is request-driven. This version does not run a permanent polling loop or scheduled alert scanner; it responds when users send commands or tap market buttons.
+- Free-plan quotas and policies can change. Check Cloudflare's current limits before relying on it.
+
+## Tests for the original Node version
+
+Requires Node.js 20+:
+`npm install && npm run check && npm test`
