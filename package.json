@@ -6,7 +6,7 @@
   "main": "bot.js",
   "scripts": {
     "start": "node bot.js",
-    "check": "node --check bot.js && node --check analysis-engine.js",
+    "check": "node --check bot.js && node --check analysis-engine.js && node --check worker.js && node --check analysis-engine-worker.js",
     "test": "node test.js"
   },
   "engines": {
